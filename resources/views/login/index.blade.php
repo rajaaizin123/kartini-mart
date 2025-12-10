@@ -205,7 +205,9 @@
                             </div>
                             <div class="bg-gray-50 rounded p-2">
                                 <p class="font-medium text-gray-700">Supplier</p>
-                                <p class="text-gray-500">supplier / supplier123</p>
+                                <p class="text-gray-500">supplier1 / password</p>
+                                <p class="text-gray-500">supplier2 / password</p>
+                                <p class="text-gray-500">supplier3 / password</p>
                             </div>
                         </div>
                     </div>

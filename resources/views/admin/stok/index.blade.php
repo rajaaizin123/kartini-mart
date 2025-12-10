@@ -2,6 +2,8 @@
 
 @section('title', 'Kelola Stok Barang')
 
+
+
 @section('content')
 
 <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -28,6 +30,8 @@
             <button type="submit" class="px-4 py-2 bg-[#1A73E8] text-white rounded-lg hover:bg-[#1557b0] transition-colors">
                 Cari
             </button>
+            
+
         </form>
     </div>
 
@@ -146,6 +150,35 @@
 let currentStok = 0;
 let updateType = 'tambah';
 
+function showToast(message, type = 'success') {
+    // Fuck it, just use alert for now
+    const icon = type === 'success' ? '✅' : '❌';
+    alert(icon + ' ' + message);
+}
+
+// Fungsi untuk update status display dari server response
+function updateStatusFromServer(barangId, status) {
+    const row = document.querySelector(`tr[data-id="${barangId}"]`);
+    if (!row) return;
+    
+    const statusCell = row.querySelector('td:nth-child(5) span');
+    if (!statusCell) return;
+    
+    let statusClass;
+    
+    if (status === 'Habis') {
+        statusClass = 'text-red-600';
+    } else if (status === 'Hampir Habis') {
+        statusClass = 'text-yellow-600';
+    } else {
+        statusClass = 'text-green-600';
+    }
+    
+    // Update status text dan class
+    statusCell.textContent = status;
+    statusCell.className = `${statusClass} font-semibold`;
+}
+
 function openModal(barang, type = 'tambah') {
     updateType = type;
     const modal = document.getElementById('modal');
@@ -218,17 +251,21 @@ document.getElementById('formModal').addEventListener('submit', function(e) {
                 row.setAttribute('data-stok', data.new_stok);
             }
             
+            // Update status berdasarkan response dari server
+            updateStatusFromServer(id, data.status);
+            
             closeModal();
             
-            // Show success message (optional)
-            alert('Stok berhasil diupdate!');
+            showToast(`Stok berhasil diupdate! Stok: ${data.new_stok}`, 'success');
+            // Backup alert for testing
+            // alert(`Stok berhasil diupdate! Stok: ${data.new_stok}`);
         } else {
-            alert(data.message || 'Gagal update stok');
+            showToast(data.message || 'Gagal update stok', 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Terjadi kesalahan saat update stok. Silakan coba lagi.');
+        showToast('Terjadi kesalahan jaringan', 'error');
     })
     .finally(() => {
         // Re-enable button

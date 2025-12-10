@@ -106,13 +106,8 @@
 
     {{-- Pagination --}}
     @if($penjualan->hasPages())
-    <div class="flex items-center justify-between">
-        <div class="text-sm text-gray-700">
-            Menampilkan {{ $penjualan->firstItem() }} - {{ $penjualan->lastItem() }} dari {{ $penjualan->total() }} data
-        </div>
-        <div>
-            {{ $penjualan->links() }}
-        </div>
+    <div class="px-6 py-4 border-t border-gray-200">
+        {{ $penjualan->links('vendor.pagination.custom') }}
     </div>
     @endif
 </div>

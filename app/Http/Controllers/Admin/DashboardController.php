@@ -23,6 +23,10 @@ class DashboardController extends Controller
         $total_penjualan = DB::table('penjualan')
             ->where('status', 'SELESAI')
             ->sum('total');
+        $total_penjualan_hari_ini = DB::table('penjualan')
+            ->whereDate('tanggal', today())
+            ->where('status', 'SELESAI')
+            ->sum('total');
 
         // Monthly sales data for chart (last 6 months)
         $monthlySales = [];
@@ -45,6 +49,7 @@ class DashboardController extends Controller
             'total_supplier' => $total_supplier,
             'total_stok' => $total_stok,
             'penjualan_hari_ini' => $penjualan_hari_ini,
+            'transaksi_hari_ini' => $total_penjualan_hari_ini,
             'total_penjualan' => $total_penjualan,
             'monthlySales' => $monthlySales,
             'heading' => 'Dashboard',

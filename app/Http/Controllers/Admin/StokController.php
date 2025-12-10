@@ -98,9 +98,18 @@ class StokController extends Controller
 
             $stok->save();
 
+            // Calculate status
+            $status = 'Aman';
+            if ($stok->jumlah_stok == 0) {
+                $status = 'Habis';
+            } elseif ($stok->jumlah_stok < 5) {
+                $status = 'Hampir Habis';
+            }
+
             return response()->json([
                 'success' => true,
                 'new_stok' => $stok->jumlah_stok,
+                'status' => $status,
                 'message' => 'Stok berhasil diupdate'
             ]);
         } catch (\Exception $e) {

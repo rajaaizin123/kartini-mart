@@ -19,7 +19,7 @@
         {{-- Header --}}
         <div class="text-center border-b-2 border-dashed border-gray-300 pb-6 mb-6">
             <h1 class="text-2xl font-bold text-gray-900 mb-2">MINIMARKET KARTINI</h1>
-            <p class="text-sm text-gray-600">Jl. Contoh No. 123, Kota</p>
+            <p class="text-sm text-gray-600">Jl. Senggarang. 123, Kota Tanjungujung</p>
             <p class="text-sm text-gray-600">Telp: (021) 12345678</p>
         </div>
 

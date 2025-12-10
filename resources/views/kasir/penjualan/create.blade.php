@@ -55,7 +55,7 @@
                             type="text" 
                             id="barcodeInput"
                             placeholder="Scan barcode atau ketik kode barang..."
-                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent text-lg"
+                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent text-lg focus:outline-none"
                             autofocus
                         >
                         <button 
@@ -71,7 +71,7 @@
                         </button>
                         <select 
                             id="productSelect"
-                            class="w-64 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent"
+                            class="w-64 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent focus:outline-none"
                         >
                             <option value="">Pilih Barang</option>
                             @foreach($barang as $item)
@@ -154,7 +154,7 @@
                             id="bayarInput"
                             min="0"
                             step="1000"
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent text-lg font-semibold"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent text-lg font-semibold focus:outline-none"
                             placeholder="0"
                         >
                     </div>
@@ -483,8 +483,8 @@ function onScanSuccess(decodedText, decodedResult) {
         isProcessingScan = false;
     }, 500);
     
-    // Optional: Stop camera after successful scan
-    // stopCamera();
+    // hentikan kamera ketika selesai
+    stopCamera();
 }
 
 function showScanFeedback(code) {

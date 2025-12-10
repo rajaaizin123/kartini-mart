@@ -88,19 +88,23 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
 
     <!-- Grafik Penjualan Bulanan -->
-    <!-- <div class="lg:col-span-2 bg-white rounded-xl p-6 border border-gray-200">
+    <div class="lg:col-span-2 bg-white rounded-xl p-6 border border-gray-200">
         <div class="flex items-center justify-between mb-6">
             <div>
                 <h2 class="text-gray-900 text-lg font-semibold">Grafik Penjualan</h2>
                 <p class="text-gray-500 text-sm">6 Bulan Terakhir</p>
             </div>
             <div class="text-right">
-                <p class="text-sm text-gray-500">Total Transaksi</p>
-                <p class="text-2xl font-bold text-[#1A73E8]">{{ array_sum(array_column($monthlySales, 'total')) > 0 ? number_format(array_sum(array_column($monthlySales, 'total')), 0, ',', '.') : '0' }}</p>
+                <p class="text-sm text-gray-500">Transaksi Hari ini</p>
+                <p class="text-2xl font-bold text-[#1A73E8]">Rp {{ number_format($transaksi_hari_ini, 0, ',', '.') }}</p>
             </div>
         </div>
-        <canvas id="monthlyChart" class="w-full h-80" style="width:100%; height:350px;" height="350"></canvas>
+         <div style="position: relative; height: 300px;">
+                <canvas id="monthlyChart"></canvas>
+        </div>
+        <!-- <canvas id="monthlyChart" class="w-full"></canvas> -->
         
+        <!-- Chart Info -->
         <div class="mt-4 pt-4 border-t border-gray-100">
             <div class="flex items-center justify-between text-sm">
                 <div class="flex items-center gap-2">
@@ -111,7 +115,6 @@
             </div>
         </div>
     </div>
-    -->
 
     <!-- Shortcut Menu -->
     <div class="bg-white rounded-xl p-6 border border-gray-200">
@@ -172,77 +175,61 @@
 </div>
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
     const ctx = document.getElementById('monthlyChart').getContext('2d');
 
-    // Data dari controller, pastikan numeric
+    // Data dari database
     const monthlySalesData = @json($monthlySales);
-    const salesValues = monthlySalesData.map(d => Number(d.total));
 
-    // Hitung maxValue dan paksa ke juta terdekat
+    // Convert semua total ke number
+    const salesValues = monthlySalesData.map(d => Number(d.total));
     const maxValue = Math.max(...salesValues);
-    const yMax = Math.ceil(maxValue / 1000000) * 1000000; // misal 10.648.500 → 11.000.000
+
+    const data = {
+        labels: monthlySalesData.map(d => d.month),
+        datasets: [{
+            label: 'Penjualan (Rp)',
+            data: salesValues,
+            borderColor: '#1A73E8',
+            backgroundColor: 'rgba(26, 115, 232, 0.15)',
+            fill: true,
+            tension: 0.35,
+        }]
+    };
 
     const config = {
         type: 'line',
-        data: {
-            labels: monthlySalesData.map(d => d.month),
-            datasets: [{
-                label: 'Penjualan (Rp)',
-                data: salesValues,
-                borderColor: '#1A73E8',
-                backgroundColor: 'rgba(26, 115, 232, 0.15)',
-                pointBackgroundColor: '#1A73E8',
-                pointBorderColor: '#fff',
-                pointRadius: 5,
-                pointHoverRadius: 7,
-                fill: true,
-                tension: 0.35
-            }]
-        },
+        data: data,
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: {
+                legend: { 
                     display: true,
                     position: 'top',
-                    labels: { usePointStyle: true, padding: 15 }
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(0,0,0,0.8)',
-                    titleColor: '#fff',
-                    bodyColor: '#fff',
-                    borderColor: '#1A73E8',
-                    borderWidth: 1,
                     callbacks: {
-                        label: ctx => 'Penjualan: Rp ' + ctx.raw.toLocaleString('id-ID')
+                        label: ctx => 'Penjualan: Rp ' + ctx.raw.toLocaleString('id-ID'),
+                        afterLabel: ctx => {
+                            const pct = ((ctx.raw / maxValue) * 100).toFixed(1);
+                            return `${pct}% dari penjualan tertinggi`;
+                        }
                     }
                 }
             },
             scales: {
                 y: {
                     beginAtZero: true,
-                    min: 0,
-                    max: yMax,
+                    suggestedMax: maxValue * 1.15,
                     ticks: {
-                        stepSize: 1000000, // 1 juta per garis
                         callback: value => 'Rp ' + value.toLocaleString('id-ID'),
-                        color: '#6B7280'
-                    },
-                    grid: {
-                        drawBorder: false,
-                        color: 'rgba(0,0,0,0.1)'
+                        maxTicksLimit: 6
                     }
                 },
                 x: {
-                    ticks: { color: '#6B7280' },
                     grid: { display: false }
                 }
-            },
-            elements: {
-                point: { hoverRadius: 8 }
             }
         }
     };
